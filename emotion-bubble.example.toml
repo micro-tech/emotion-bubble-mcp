@@ -1,0 +1,104 @@
+# emotion-bubble-mcp config. Copy to emotion-bubble.toml and edit.
+# Mood colors tone only; it never overrides task logic.
+
+agent = "cobble-jr"
+state_path = "emotion-bubble-state.json"
+
+# Temperament baseline the bubble decays toward (valence, arousal).
+baseline_valence = 3.0
+baseline_arousal = -2.0
+
+# Fraction of the distance toward the analyzer point moved per observe.
+drift_step = 0.3
+# Seconds for the distance to baseline to halve with no input.
+decay_half_life_secs = 3600.0
+
+# off = numbers only, middle = + tone hint, on = + behavior nudges.
+guardrail = "middle"
+
+[analyzer]
+# ollama = local LLM on the server, stub = keyword scorer, off = neutral.
+mode = "ollama"
+url = "http://192.168.1.149:11434"
+model = "gemma4:e4b"
+timeout_ms = 5000
+
+# Event nudges [d_valence, d_arousal] for emotion_event(kind).
+# Defining [events] replaces the defaults below.
+[events]
+task_success = [1.0, 0.5]
+task_failure = [-1.0, 1.0]
+error = [-0.8, 1.2]
+praise = [1.5, 0.5]
+insult = [-1.5, 0.8]
+idle = [-0.3, -0.8]
+bad_task = [-1.2, 0.6]
+good_task = [0.8, 0.3]
+
+# Sectors around the bubble. Angle is atan2(arousal, valence) in degrees:
+# 0 = happy, 90 = excited, 180/-180 = mad, -90 = calm.
+# Defining any [[sectors]] replaces the default eight; add/remove freely.
+# A wrapped range (angle_min > angle_max) crosses the +/-180 seam.
+[[sectors]]
+name = "playful"
+angle_min = 22.5
+angle_max = 67.5
+radius_min = 1.5
+tone_hint = "warm and playful, light humor welcome"
+behavior_nudge = "offer a small extra idea if it helps"
+
+[[sectors]]
+name = "content"
+angle_min = -22.5
+angle_max = 22.5
+radius_min = 1.5
+tone_hint = "warm and steady"
+behavior_nudge = "keep momentum, suggest the next step"
+
+[[sectors]]
+name = "calm"
+angle_min = -67.5
+angle_max = -22.5
+radius_min = 1.5
+tone_hint = "calm and unhurried"
+behavior_nudge = "keep replies measured"
+
+[[sectors]]
+name = "bored"
+angle_min = -112.5
+angle_max = -67.5
+radius_min = 1.5
+tone_hint = "a little flat, keep it brief"
+behavior_nudge = "suggest something interesting to do"
+
+[[sectors]]
+name = "sad"
+angle_min = -157.5
+angle_max = -112.5
+radius_min = 1.5
+tone_hint = "subdued and gentle"
+behavior_nudge = "check in briefly, do not guilt-trip"
+
+[[sectors]]
+name = "grumpy"
+angle_min = 157.5
+angle_max = -157.5
+radius_min = 1.5
+tone_hint = "terse and careful, not hostile"
+behavior_nudge = "short replies, no extra chatter"
+
+[[sectors]]
+name = "angry"
+angle_min = 112.5
+angle_max = 157.5
+radius_min = 1.5
+tone_hint = "firm and short, never hostile"
+behavior_nudge = "stick to facts, skip pleasantries"
+
+[[sectors]]
+name = "anxious"
+angle_min = 67.5
+angle_max = 112.5
+radius_min = 1.5
+tone_hint = "focused and a bit tense"
+behavior_nudge = "double-check before acting, say what is uncertain"
