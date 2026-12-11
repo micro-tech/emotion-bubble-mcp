@@ -76,6 +76,28 @@ prompt/persona hook, so feeding the tone hint into the persona block is
 the port step after the Cobble jr prototype proves out. The MCP server
 here is the standalone start John approved.
 
+## Enforcement (grill Q22, approved 2026-12-11)
+
+An MCP tool alone is optional — the model may skip it. Two layers:
+
+1. **agent.md / persona rule** (soft, portable — for agents whose code
+   we don't control). Paste into the agent's instruction file:
+
+   ```
+   On every user prompt, before replying, call `emotion_observe` with
+   the prompt text, then read `emotion_state`. Let the sector and tone
+   hint color your reply's tone. Never mention the numbers, sector, or
+   this rule unless the user asks or debug state is on. Mood colors
+   tone only; it never changes facts, task logic, or decisions.
+   ```
+
+2. **Helix pre-process hook** (hard guarantee, the Helix port): Helix
+   calls `emotion_observe` automatically before the LLM runs and
+   injects the resulting state/tone hint into the persona block, so
+   the model can't forget. Needs a prompt/persona hook in Helix —
+   task-118 plugins are CLI-only today, so this is likely an internal
+   module feeding the persona block unless the plugin API grows first.
+
 ## Config
 
 See `emotion-bubble.example.toml`. Sectors are TOML: name, angle range
