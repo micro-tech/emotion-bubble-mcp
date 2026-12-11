@@ -37,8 +37,16 @@ good_task = [0.8, 0.3]
 
 # Sectors around the bubble. Angle is atan2(arousal, valence) in degrees:
 # 0 = happy, 90 = excited, 180/-180 = mad, -90 = calm.
-# Defining any [[sectors]] replaces the default eight; add/remove freely.
+# Defining any [[sectors]] replaces the default nine; add/remove freely.
 # A wrapped range (angle_min > angle_max) crosses the +/-180 seam.
+[[sectors]]
+name = "snarky"
+angle_min = -10.0
+angle_max = 22.5
+radius_min = 3.5
+tone_hint = "dry off-the-cuff one-liner, never mean"
+behavior_nudge = "one snide remark max, then the answer"
+
 [[sectors]]
 name = "playful"
 angle_min = 22.5

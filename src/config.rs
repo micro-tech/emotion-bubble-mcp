@@ -67,11 +67,15 @@ fn default_radius_min() -> f64 {
 
 impl Sector {
     fn new(name: &str, min: f64, max: f64, tone: &str, nudge: &str) -> Self {
+        Self::with_radius(name, min, max, default_radius_min(), tone, nudge)
+    }
+
+    fn with_radius(name: &str, min: f64, max: f64, radius_min: f64, tone: &str, nudge: &str) -> Self {
         Self {
             name: name.to_string(),
             angle_min: min,
             angle_max: max,
-            radius_min: default_radius_min(),
+            radius_min,
             tone_hint: tone.to_string(),
             behavior_nudge: nudge.to_string(),
         }
@@ -89,6 +93,8 @@ impl Sector {
 
 pub fn default_sectors() -> Vec<Sector> {
     vec![
+        // Checked first: strong happy + low arousal reads JARVIS-snarky, not content.
+        Sector::with_radius("snarky", -10.0, 22.5, 3.5, "dry off-the-cuff one-liner, never mean", "one snide remark max, then the answer"),
         Sector::new("playful", 22.5, 67.5, "warm and playful, light humor welcome", "offer a small extra idea if it helps"),
         Sector::new("content", -22.5, 22.5, "warm and steady", "keep momentum, suggest the next step"),
         Sector::new("calm", -67.5, -22.5, "calm and unhurried", "keep replies measured"),
@@ -184,11 +190,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn sector_mapping_all_eight() {
+    fn sector_mapping_all_nine() {
         let cfg = Config::default();
         let cases = [
             ((5.0, 5.0), "playful"),
-            ((6.0, 0.0), "content"),
+            ((6.0, 0.0), "snarky"),
+            ((2.5, 0.0), "content"),
             ((5.0, -5.0), "calm"),
             ((0.0, -6.0), "bored"),
             ((-5.0, -5.0), "sad"),
